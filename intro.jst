@@ -41,17 +41,20 @@
   }
 .button {
   display: block;
+  width: 100%;
   padding: calc(var(--w) * .05);
-  background: #f5a623;   /* yellow-orange */
-  color: #1f2f4d;        /* dark blue text for contrast */
+  background: #f5a623;   /* orange */
+  color: #1f2f4d;        /* dark blue */
+  font-family: inherit;
   font-size: calc(var(--w) * .065);
   font-weight: 700;
-  text-align: center;
-  text-decoration: none;
+  border: none;
   border-radius: 12px;
+  cursor: pointer;
 }
 </style>
 </head>
+<button class="button">Start</button>
 <body>
   <main>
     <header>Study Name</header>
