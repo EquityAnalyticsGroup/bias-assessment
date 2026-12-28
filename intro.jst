@@ -150,16 +150,24 @@
                 transition-duration: 0.01ms !important;
             }
         }
-    </style>
+    .button {
+      display: block;
+      width: 100%;
+      padding: calc(var(--w) * .05);
+      background: #f5a623;   /* orange */
+      color: #1f2f4d;        /* dark blue */
+      font-family: inherit;
+      font-size: calc(var(--w) * .065);
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+</style>
 
 
-</head>
 <body>
-    <header class="site-header">
-        <span class="brand-mark" aria-hidden="true">B</span>
-        <span>Bias Assessment</span>
-    </header>
-    <main>
+     <main>
         <section class="intro-card" aria-labelledby="page-title">
             <p class="eyebrow">Interactive research activity</p>
             <h1 id="page-title">Explore how associations work.</h1>
@@ -174,14 +182,12 @@
                 <br>
                 The exercise should take between 5 and 10 minutes.
             </p>
-            <a class="start-link" href="exampleiat.html">
-                Begin the assessment <span aria-hidden="true">→</span>
-            </a>
-<div class="text-center proceed" style="margin: 30px auto 10px;">
-    <button pi-message-done type="button" class="button">
-        Start
-    </button>
-</div>
+        
+            <div class="text-center proceed" style="margin: 30px auto 10px;">
+                <button pi-message-done type="button" class="button">
+                    Start
+                </button>
+            </div>
             <p class="note">
                 The results of this assessment are for educational purposes and are not a diagnosis or a
                 definitive assessment of any individual.
