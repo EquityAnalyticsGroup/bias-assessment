@@ -1,10 +1,55 @@
-<div class="panel panel-info" style="margin-top:1em">
-    <div class="panel-heading">
-        <h1 class="panel-title" style="font-size:2em">
-            Introduction
-        </h1>
-    </div>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take our survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #3d5a8a;
+    color: #f2efe9;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  /* --w is the width of the story-shaped column */
+  main {
+    --w: min(100vw, 56.25vh);
+    width: var(--w);
+    padding: calc(var(--w) * .07);
+  }
+  header {
+    font-size: calc(var(--w) * .064);
+    font-weight: 600;
+    padding-bottom: calc(var(--w) * .045);
+    border-bottom: 2px solid;
+  }
+  h1 {
+    font-size: calc(var(--w) * .185);
+    line-height: .95;
+    letter-spacing: -.025em;
+    padding: calc(var(--w) * .25) 0;
+  }
+  footer {
+    font-size: calc(var(--w) * .046);
+    font-weight: 600;
+    padding-top: calc(var(--w) * .05);
+    border-top: 2px solid;
+  }
+</style>
+</head>
+<body>
+  <main>
+    <header>Take our survey</header>
+    <h1>Help us<br>get better.</h1>
+    <footer>Takes 3 minutes. Tap the link in our bio.</footer>
+  </main>
+</body>
+</html>
+
 
 <div class="panel-body">
     <p class='lead'>
