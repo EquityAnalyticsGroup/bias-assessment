@@ -9,7 +9,123 @@ define(['managerAPI',
 
 	var API    = new Manager();
 	//const subid = Date.now().toString(16)+Math.floor(Math.random()*10000).toString(16);
-	init_data_pipe(API, 'JkXBtqvYTOLr', 'csv');	
+	const experimentID = 'JkXBtqvYTOLr';
+	init_data_pipe(API, experimentID, 'csv');
+	const APIglobal = API.getGlobal();
+	const dataLogger = API.script.settings.logger;
+	const sendTaskData = dataLogger.send;
+
+	function findLoggedValue(logs, field) {
+		function unwrap(value) {
+			if (value === null || typeof value !== 'object') return value;
+			for (const key of ['response', 'value', 'answer']) {
+				if (Object.prototype.hasOwnProperty.call(value, key)) {
+					return unwrap(value[key]);
+				}
+			}
+			return undefined;
+		}
+
+		function find(value, visited) {
+			if (!value || typeof value !== 'object' || visited.has(value)) return undefined;
+			visited.add(value);
+
+			if (Object.prototype.hasOwnProperty.call(value, field)) {
+				const result = unwrap(value[field]);
+				if (result !== undefined) return result;
+			}
+
+			if (value.name === field || value.alias === field || value.question === field) {
+				for (const key of ['response', 'value', 'answer']) {
+					if (Object.prototype.hasOwnProperty.call(value, key)) {
+						const result = unwrap(value[key]);
+						if (result !== undefined) return result;
+					}
+				}
+			}
+
+			for (const key of Object.keys(value)) {
+				const result = find(value[key], visited);
+				if (result !== undefined) return result;
+			}
+			return undefined;
+		}
+
+		for (let i = logs.length - 1; i >= 0; i--) {
+			const result = find(logs[i], new WeakSet());
+			if (result !== undefined) return result;
+		}
+		return '';
+	}
+
+	function csvCell(value) {
+		const text = value === undefined || value === null ? '' : String(value);
+		return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+	}
+
+	dataLogger.send = function(logName, serialized, settings, ctx) {
+		const normalizedName = String(logName).toLowerCase();
+		if (normalizedName.includes('raceiat')) {
+			APIglobal.summaryRaceIat = {
+				d: findLoggedValue(serialized || [], 'd'),
+				elapsedMs: typeof APIglobal.raceIatStartedAt === 'number'
+					? Date.now() - APIglobal.raceIatStartedAt
+					: ''
+			};
+		} else if (normalizedName.includes('explicits')) {
+			APIglobal.summaryExplicits = {
+				Twhite_0to10: findLoggedValue(serialized || [], 'Twhite_0to10'),
+				Tblack_0to10: findLoggedValue(serialized || [], 'Tblack_0to10'),
+				attributes7: findLoggedValue(serialized || [], 'attributes7')
+			};
+		}
+
+		const taskUpload = sendTaskData.call(this, logName, serialized, settings, ctx);
+		const summaryReady = APIglobal.summaryRaceIat && APIglobal.summaryExplicits;
+		if (!summaryReady || APIglobal.summaryUploadStarted) return taskUpload;
+
+		APIglobal.summaryUploadStarted = true;
+		APIglobal.sent = false;
+		const summary = [
+			['sessionID', 'd', 'raceiatElapsedMs', 'Twhite_0to10', 'Tblack_0to10', 'attributes7'],
+			[
+				APIglobal.sessionId,
+				APIglobal.summaryRaceIat.d,
+				APIglobal.summaryRaceIat.elapsedMs,
+				APIglobal.summaryExplicits.Twhite_0to10,
+				APIglobal.summaryExplicits.Tblack_0to10,
+				APIglobal.summaryExplicits.attributes7
+			]
+		].map(row => row.map(csvCell).join(',')).join('\n');
+
+		const summaryUpload = fetch('https://pipe.jspsych.org/api/data/', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				Accept: '*/*'
+			},
+			body: JSON.stringify({
+				experimentID: experimentID,
+				filename: APIglobal.sessionId + 'summary.csv',
+				data: summary
+			})
+		}).then(response => {
+			if (!response.ok) throw new Error('Summary upload failed with status ' + response.status);
+		});
+
+		let summarySettled = false;
+		const taskUploadGate = Promise.resolve(taskUpload).then(result => {
+			if (!summarySettled) APIglobal.sent = false;
+			return result;
+		});
+		return Promise.all([taskUploadGate, summaryUpload.then(result => {
+			summarySettled = true;
+			return result;
+		})]).then(results => {
+			APIglobal.sent = true;
+			return results[0];
+		});
+	};
 
     API.setName('mgr');
     API.addSettings('skip',true);
